@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ken's Wing</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c1020;color:#f5f5ff;font-family:Arial,sans-serif;padding:22px}
+main{max-width:520px;margin:auto}
+h1{font-size:30px;margin-bottom:5px}
+.sub{color:#aab0c5;margin-top:0}
+.panel{background:#171e33;border:1px solid #303b58;border-radius:17px;padding:17px;margin:18px 0}
+label{display:block;font-weight:bold;margin-bottom:10px}
+input,textarea,select{width:100%;padding:13px;border-radius:10px;border:1px solid #46516c;background:#0e1528;color:white;font:inherit}
+textarea{min-height:120px;resize:vertical}
+button{border:0;border-radius:11px;padding:13px 16px;background:#8b5cf6;color:white;font-weight:bold;font-size:15px;width:100%;margin-top:12px}
+button:disabled{opacity:.5}
+#preview{max-width:100%;max-height:260px;display:none;margin-top:12px;border-radius:10px}
+#status{color:#b9a4ff;font-size:14px}
+footer{color:#929bb2;font-size:12px;text-align:center;margin:25px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>⚡ Ken's Wing</h1>
+<p class="sub">Your personal conversation assistant</p>
+
+<section class="panel">
+<label for="photo">Upload conversation screenshot</label>
+<input id="photo" type="file" accept="image/*">
+<img id="preview" alt="Screenshot preview">
+<button id="read">Read screenshot</button>
+<p id="status">Choose a screenshot to get started.</p>
+</section>
+
+<section class="panel">
+<label for="chat">Conversation text</label>
+<textarea id="chat" placeholder="Extracted messages will appear here. You can also paste messages..."></textarea>
+<label for="tone" style="margin-top:16px">Choose your vibe</label>
+<select id="tone">
+<option>Smooth</option>
+<option>Cheeky</option>
+<option>Funny</option>
+<option>Confident</option>
+</select>
+<button id="generate" disabled>AI replies coming in the next setup step</button>
+</section>
+<footer>KEN'S WING V3 · PRIVATE CONVERSATIONS STAY YOURS</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const photo=document.getElementById('photo');
+const preview=document.getElementById('preview');
+const read=document.getElementById('read');
+const chat=document.getElementById('chat');
+const status=document.getElementById('status');
+
+photo.addEventListener('change',()=>{
+ const file=photo.files[0];
+ if(!file)return;
+ preview.src=URL.createObjectURL(file);
+ preview.style.display='block';
+ status.textContent='Screenshot ready.';
+});
+
+read.addEventListener('click',async()=>{
+ const file=photo.files[0];
+ if(!file){status.textContent='Choose a screenshot first.';return;}
+ read.disabled=true;
+ status.textContent='Reading screenshot. This may take a little while...';
+ try{
+  const result=await Tesseract.recognize(file,'eng');
+  chat.value=result.data.text.trim();
+  status.textContent='Text extracted. Check it for mistakes.';
+ }catch(e){
+  status.textContent='Could not read that image. Try another screenshot or paste the messages.';
+ }finally{read.disabled=false;}
+});
+</script>
+</body>
+</html>
